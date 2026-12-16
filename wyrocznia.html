@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wyrocznia · Próba magii</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191919;color:#eee;font:16px/1.6 Arial,sans-serif}
+header{background:#222;border-bottom:1px solid #383838;padding:14px max(4%,calc((100% - 850px)/2));font-size:19px;font-weight:600}
+main{width:min(92%,700px);margin:38px auto}a{color:#ddd;text-underline-offset:3px}nav{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+h1{font-size:30px;margin:26px 0 0}h2{font-size:22px;line-height:1.4}.muted{color:#bbb}.oracle{background:#242424;border:1px solid #414141;border-radius:8px;padding:22px;margin:24px 0}.sign{border-top:1px solid #414141;padding-top:14px;margin-top:22px}
+</style></head><body><header>Wyrocznia</header><main>
+<nav><a href="index.html">Próba magii</a><a href="uczestnicy.html">Uczestnicy</a></nav>
+<h1>Horoskop dnia</h1><p class="muted" id="date"></p>
+<article class="oracle"><h2 id="title"></h2><p id="omen"></p><p id="chance"></p><p id="warning"></p><p class="sign"><b>Rada wyroczni</b><br><span id="advice"></span></p></article>
+<p class="muted">Ogólna przepowiednia zmienia się o północy czasu warszawskiego. Tego dnia każdy odczyta te same znaki.</p>
+</main><script>
+const parts={
+title:['Dzień otwartych drzwi','Cichy znak','Niespodziewany zwrot','Czas cierpliwości','Spotkanie ścieżek','Próba zaufania','Światło w oddali','Dzień małych odkryć'],
+omen:['Poranek przyniesie znak, którego znaczenie zrozumiesz dopiero później.','Pozornie zwyczajna rozmowa może nadać dniu nowy kierunek.','To, co długo pozostawało w cieniu, zacznie wychodzić na światło.','Dziś łatwiej dostrzeżesz ukryty porządek w drobnych zdarzeniach.','Stara sprawa może powrócić w nieoczekiwanej postaci.','Nadchodzący dzień sprzyja uważnemu słuchaniu.'],
+chance:['Szansę znajdziesz tam, gdzie dotąd nie szukano.','Pomoc przyjdzie od osoby, po której się jej nie spodziewasz.','Niewielka decyzja otworzy drogę do większego odkrycia.','Wspólny wysiłek przyniesie więcej niż samotne próby.','Dobry moment na powrót do odłożonego pomysłu.','Warto przyjrzeć się propozycji, która z początku wyda się zbyt prosta.'],
+warning:['Pośpiech może przesłonić ważny szczegół.','Uważaj na obietnice składane pod wpływem emocji.','Nie każda wskazówka prowadzi dziś prosto do celu.','Czyjeś milczenie łatwo odczytać opacznie.','Nie pozwól, by dawna uraza zdecydowała za ciebie.','Zbyt wiele planów naraz może rozproszyć twoją uwagę.'],
+advice:['Zostaw sobie chwilę na namysł przed ważną decyzją.','Zadaj pytanie, które od dawna odkładasz.','Wysłuchaj drugiej strony do końca.','Dokończ jedną rzecz, zanim rozpoczniesz następną.','Zapisz dzisiejszy pomysł, nawet jeśli wydaje się niepełny.','Pozwól innym pomóc ci w drobnej sprawie.']
+};
+const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit'});
+function render(){
+ const date=new Date(),fields=Object.fromEntries(fmt.formatToParts(date).map(x=>[x.type,x.value]));
+ const key=fields.year+'-'+fields.month+'-'+fields.day;
+ let seed=2166136261;
+ for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;
+ function next(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ for(const [id,items] of Object.entries(parts))document.getElementById(id).textContent=items[Math.floor(next()*items.length)];
+ document.getElementById('date').textContent=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'full'}).format(date);
+ return key
+}
+let day=render();setInterval(()=>{let p=Object.fromEntries(fmt.formatToParts(new Date()).map(x=>[x.type,x.value]));if(p.year+'-'+p.month+'-'+p.day!==day)day=render()},30000);
+</script></body></html>
